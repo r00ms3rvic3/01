@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SCROLL = EXISTENCE</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  *, *::before, *::after {
+    cursor: none !important;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: #000;
+    color: #00ff66;
+    font-family: monospace;
+    overflow-x: hidden;
+    cursor: none !important;
+    scrollbar-width: none;
+  }
+
+  body::-webkit-scrollbar {
+    display: none;
+  }
+  /* HIDE DEFAULT CURSOR */
+body {
+    cursor: none !important;
+}
+
+  #space {
+    position: relative;
+    width: 100vw;
+    height: 220vh;
+    background:
+      linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.68)),
+      url("/assets/background/wp9533000.jpg") center/cover fixed no-repeat;
+  }
+
+  /* Y2K aesthetic overlay layers */
+  #y2kGlow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1200;
+    background:
+      radial-gradient(circle at 18% 14%, rgba(0,255,255,0.12), transparent 38%),
+      radial-gradient(circle at 82% 10%, rgba(255,0,255,0.1), transparent 40%),
+      radial-gradient(circle at 50% 88%, rgba(0,180,255,0.08), transparent 50%);
+    mix-blend-mode: screen;
+  }
+
+  #scanline {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1201;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.035) 0px,
+      rgba(255,255,255,0.035) 1px,
+      rgba(0,0,0,0) 2px,
+      rgba(0,0,0,0) 4px
+    );
+    opacity: 0.45;
+  }
+
+  #thumbCursor {
+    position: fixed;
+    width: 74px;
+    height: 74px;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-18px, -18px);
+    user-select: none;
+  }
+
+  .media {
+    position: absolute;
+    object-fit: cover;
+    z-index: 2;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(255,255,255,0.08);
+  }
+
+  .fade {
+    animation: mediaFade 1.6s forwards;
+  }
+
+  @keyframes mediaFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  #instruction {
+    position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #00ff66;
+        font-size: 140px;
+        opacity: 1 ;
+        pointer-events: none;
+        transition: opacity 0.5s;
+  }
+
+  /* fixed viewport UI */
+  #scrollTimer,
+  #scrollDistance {
+    position: fixed;
+    top: 18px;
+    font-size: 28px;
+    color: #00ff66;
+    z-index: 2000;
+    pointer-events: none;
+    text-shadow: 0 0 10px rgba(0,255,102,0.25);
+  }
+
+  #scrollTimer {
+    left: 18px;
+  }
+
+  #scrollDistance {
+    right: 18px;
+  }
+
+  /* video overlay */
+  #videoOverlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.88);
+    z-index: 7000;
+  }
+
+  .videoPhone {
+    width: min(320px, 88vw);
+    height: min(620px, 82vh);
+    background: #050505;
+    border-radius: 30px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.1),
+      0 20px 60px rgba(0,0,0,0.7);
+  }
+
+  .videoNotch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 124px;
+    height: 26px;
+    border-radius: 30px;
+    background: #000;
+    z-index: 12;
+  }
+
+  #overlayVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    background: #000;
+  }
+
+  .closeVideo {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.92);
+    color: #000;
+    padding: 8px 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* iOS-style notification bubble */
+  .notification {
+    position: fixed;
+    width: min(340px, 78vw);
+    min-height: 84px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow:
+      0 10px 30px rgba(0,0,0,0.28),
+      inset 0 1px 0 rgba(255,255,255,0.18);
+    color: #fff;
+    z-index: 5000;
+    animation: notifIn 0.3s ease;
+    pointer-events: none;
+  }
+
+  .notification.shake {
+    animation: notifIn 0.3s ease, notifShake 0.26s linear 3;
+  }
+
+  .notification.fadeOut {
+    animation: notifFadeOut 0.45s ease forwards;
+  }
+
+  @keyframes notifIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes notifShake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+    100% { transform: translateX(0); }
+  }
+
+  @keyframes notifFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  .notifIcon {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font: 700 16px/1 Arial, sans-serif;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+  }
+
+  .notifBody {
+    flex: 1;
+    min-width: 0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .notifApp {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    opacity: 0.95;
+  }
+
+  .notifText {
+    font-size: 14px;
+    line-height: 1.28;
+    opacity: 0.98;
+  }
+
+  /* facetime overlay */
+  #callOverlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background:
+      radial-gradient(circle at top, rgba(50,80,60,0.18), transparent 35%),
+      rgba(0,0,0,0.93);
+    z-index: 8000;
+    animation: callBackdropPulse 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes callBackdropPulse {
+    from { background-color: rgba(0,0,0,0.9); }
+    to { background-color: rgba(0,0,0,0.98); }
+  }
+
+  .callPhone {
+    width: min(360px, 90vw);
+    height: min(700px, 88vh);
+    border-radius: 36px;
+    overflow: hidden;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(35,55,44,0.95), rgba(0,0,0,0.96));
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 30px 80px rgba(0,0,0,0.8);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .callNotch {
+    margin-top: 12px;
+    width: 126px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.85);
+  }
+
+  .callTop {
+    margin-top: 54px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .callAvatar {
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 700 42px/1 Arial, sans-serif;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .callLabel {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    opacity: 0.75;
+  }
+
+  #callerText {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 34px;
+    font-weight: 600;
+    text-align: center;
+    padding: 0 24px;
+  }
+
+  .callSub {
+    margin-top: 4px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    opacity: 0.72;
+  }
+
+  .callButtons {
+    margin-top: auto;
+    margin-bottom: 40px;
+    display: flex;
+    gap: 28px;
+  }
+
+  .callBtn {
+    width: 126px;
+    height: 56px;
+    border-radius: 18px;
+    border: none;
+    color: #fff;
+    font: 700 16px/1 Arial, sans-serif;
+    cursor: pointer;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .acceptBtn {
+    background: #2ad164;
+  }
+
+  .declineBtn {
+    background: #ff3b30;
+  }
+</style>
+</head>
+<body>
+
+    <img id="thumbCursor" src="/assets/cursors/hand.png">
+
+<div id="space"></div>
+<div id="instruction">Scrolling... Loading... Forgetting...</div>
+<div id="y2kGlow"></div>
+<div id="scanline"></div>
+
+<div id="scrollTimer">00:00:00</div>
+<div id="scrollDistance">0.00 m</div>
+
+<div id="videoOverlay">
+  <div class="videoPhone">
+    <div class="videoNotch"></div>
+    <button class="closeVideo" type="button">Close</button>
+    <video id="overlayVideo" autoplay loop controls playsinline></video>
+  </div>
+</div>
+
+<div id="callOverlay">
+  <div class="callPhone">
+    <div class="callNotch"></div>
+    <div class="callTop">
+      <div class="callAvatar" id="callAvatar">U</div>
+      <div class="callLabel">No Caller ID</div>
+      <div id="callerText">Unknown</div>
+      <div class="callSub">Spam Risk</div>
+    </div>
+
+    <div class="callButtons">
+      <button class="callBtn declineBtn" id="declineBtn" type="button">Decline</button>
+      <button class="callBtn acceptBtn" id="acceptBtn" type="button">Accept</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const thumbCursor = document.getElementById("thumbCursor");
+  const space = document.getElementById("space");
+  const instruction = document.getElementById("instruction");
+  const scrollTimer = document.getElementById("scrollTimer");
+  const scrollDistance = document.getElementById("scrollDistance");
+
+  const videoOverlay = document.getElementById("videoOverlay");
+  const overlayVideo = document.getElementById("overlayVideo");
+  const closeVideoBtn = document.querySelector(".closeVideo");
+
+  const callOverlay = document.getElementById("callOverlay");
+  const callerText = document.getElementById("callerText");
+  const callAvatar = document.getElementById("callAvatar");
+  const declineBtn = document.getElementById("declineBtn");
+  const acceptBtn = document.getElementById("acceptBtn");
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+
+  let hasStarted = false;
+  let startTime = 0;
+  let totalPixels = 0;
+  let lastScroll = window.scrollY;
+  let lastMotionTs = 0;
+  let lastNotifBucket = 0;
+  let lastCallBucket = 0;
+
+  let videoOpen = false;
+  let callActive = false;
+  let callPickedUp = false;
+  let callSpeechTimeout = null;
+
+  const pxToMeter = 3779;
+
+  const mediaImages = [
+    "/assets/images/IMG_1836.JPG",
+    "/assets/images/IMG_1837.JPG",
+    "/assets/images/IMG_1838.JPG",
+    "/assets/images/IMG_1839.JPG",
+    "/assets/images/IMG_1840.JPG",
+    "/assets/images/IMG_1841.JPG",
+    "/assets/images/IMG_1874.JPG",
+    "/assets/images/IMG_1875.JPG",
+    "/assets/images/IMG_1876.JPG",
+    "/assets/images/IMG_1877.JPG",
+    "/assets/images/IMG_1881.JPG",
+    "/assets/images/IMG_1882.JPG",
+    "/assets/images/IMG_1883.JPG",
+    "/assets/images/IMG_1884.JPG",
+    "/assets/images/IMG_1885.JPG",
+    "/assets/images/IMG_1894.JPG",
+    "/assets/images/IMG_1895.JPG",
+    "/assets/images/IMG_1896.JPG",
+    "/assets/images/IMG_1897.JPG",
+    "/assets/images/IMG_1898.JPG",
+    "/assets/images/IMG_1899.JPG",
+    "/assets/images/IMG_1900.JPG",
+    "/assets/images/IMG_1901.JPG",
+    "/assets/images/IMG_1902.JPG",
+    "/assets/images/IMG_1905.JPG",
+    "/assets/images/IMG_1906.JPG",
+    "/assets/images/IMG_1907.JPG"
+  ];
+
+  const mediaVideos = [
+    "/assets/videos/ScreenRecording_04_02_2026_11_32_06_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_11_46_59_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_11_49_42_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_11_54_31_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_11_55_25_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_11_57_54_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_05_53_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_07_20_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_09_28_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_10_00_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_10_49_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_12_31_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_17_09_1.mp4",
+    "/assets/videos/ScreenRecording_04_02_2026_14_18_11_1.mp4"
+  ];
+
+  const notificationApps = [
+    {
+      name: "Instagram",
+      short: "IG",
+      bg: "linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7)"
+    },
+    {
+      name: "WhatsApp",
+      short: "WA",
+      bg: "#25D366"
+    },
+    {
+      name: "WeChat",
+      short: "WC",
+      bg: "#07C160"
+    },
+    {
+      name: "LinkedIn",
+      short: "in",
+      bg: "#0A66C2"
+    },
+    {
+      name: "Gmail",
+      short: "G",
+      bg: "linear-gradient(135deg,#ea4335,#fbbc05,#34a853,#4285f4)"
+    },
+    {
+      name: "TikTok",
+      short: "TT",
+      bg: "linear-gradient(135deg,#25F4EE,#000,#FE2C55)"
+    }
+  ];
+
+  const aiTexts = [
+    "Your close friends just posted. See it now before it disappears.",
+    "You left a message on read 18 minutes ago.",
+    "Everyone in the group is active right now.",
+    "You have 7 unread emails marked urgent.",
+    "Someone mentioned your name in a thread.",
+    "You were tagged in a story you have not seen yet.",
+    "Your streak expires in 9 minutes.",
+    "New updates since your last refresh: 23.",
+    "A memory from 2 years ago is waiting.",
+    "People are reacting while you stay silent."
+  ];
+
+  const callers = ["No Caller ID", "Unknow", "Spam Risk"];
+  const spamRobotLines = [
+    "Hello valued candidate. We reviewed your profile and we can offer you a high salary remote job starting immediately.",
+    "Congratulations, you have been pre-selected for an exclusive AI operations position with weekly payouts.",
+    "Press nothing and just stay on the line to secure your interview slot and claim your onboarding bonus.",
+    "This is your final notice. Our hiring manager is waiting and your contract can be activated today."
+  ];
+
+  function rand(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function updateCursorPosition(x, y) {
+    mouseX = clamp(x, 20, window.innerWidth - 20);
+    mouseY = clamp(y, 20, window.innerHeight - 20);
+    thumbCursor.style.left = mouseX + "px";
+    thumbCursor.style.top = mouseY + "px";
+  }
+
+  document.addEventListener("mousemove", (e) => {
+    updateCursorPosition(e.clientX, e.clientY);
+  });
+
+  function spawn() {
+    if (Math.random() < 0.35) return;
+    const imgSrc = mediaImages[Math.floor(Math.random() * mediaImages.length)];
+    const videoSrc = mediaVideos[Math.floor(Math.random() * mediaVideos.length)];
+    const img = document.createElement("img");
+
+    img.src = imgSrc;
+    img.className = "media";
+    img.style.width = rand(120, 300) + "px";
+    img.style.height = rand(120, 300) + "px";
+    img.style.left = rand(0, Math.max(30, window.innerWidth - 230)) + "px";
+    img.style.top = window.scrollY + rand(60, 640) + "px";
+
+    img.addEventListener("click", () => openVideo(videoSrc));
+
+    space.appendChild(img);
+
+    setTimeout(() => img.classList.add("fade"), 700);
+    setTimeout(() => img.remove(), 2600);
+  }
+
+  function openVideo(src) {
+    videoOpen = true;
+    overlayVideo.src = src;
+    overlayVideo.muted = false;
+    videoOverlay.style.display = "flex";
+    document.body.style.overflow = "hidden";
+    overlayVideo.play().catch(() => {});
+  }
+
+  function closeVideo() {
+    videoOpen = false;
+    overlayVideo.pause();
+    overlayVideo.removeAttribute("src");
+    overlayVideo.load();
+    videoOverlay.style.display = "none";
+    if (!callActive) document.body.style.overflow = "auto";
+  }
+
+  closeVideoBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeVideo();
+  });
+
+  videoOverlay.addEventListener("click", (e) => {
+    if (e.target === videoOverlay) closeVideo();
+  });
+
+  /* audio */
+  let audioContext = null;
+  let audioReady = false;
+  let ringtoneInterval = null;
+
+  function unlockAudio() {
+    if (audioReady) return;
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      audioReady = true;
+    } catch (err) {
+      console.log("Audio unavailable", err);
+    }
+  }
+
+  function ensureAudio() {
+    if (!audioReady) unlockAudio();
+    if (audioContext && audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+  }
+
+  ["pointerdown", "mousedown", "touchstart", "wheel", "keydown"].forEach(evt => {
+    window.addEventListener(evt, ensureAudio, { passive: true });
+  });
+
+  function playNotificationSound() {
+    if (!audioContext) return;
+    const now = audioContext.currentTime;
+
+    const hit = (t, f1, f2) => {
+      const osc1 = audioContext.createOscillator();
+      const osc2 = audioContext.createOscillator();
+      const g = audioContext.createGain();
+      osc1.type = "square";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(f1, t);
+      osc2.frequency.setValueAtTime(f2, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.06, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+      osc1.connect(g);
+      osc2.connect(g);
+      g.connect(audioContext.destination);
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + 0.16);
+      osc2.stop(t + 0.16);
+    };
+
+    // Retro 2000s-style SMS double beep
+    hit(now, 1320, 1760);
+    hit(now + 0.18, 990, 1480);
+  }
+
+  function startCallSound() {
+    if (!audioContext || ringtoneInterval) return;
+
+    const burst = () => {
+      const now = audioContext.currentTime;
+      [0, 0.19, 0.38].forEach(offset => {
+        const low = audioContext.createOscillator();
+        const high = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        low.type = "sine";
+        high.type = "triangle";
+        low.frequency.setValueAtTime(587, now + offset);
+        high.frequency.setValueAtTime(880, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.2);
+        low.connect(gain);
+        high.connect(gain);
+        gain.connect(audioContext.destination);
+        low.start(now + offset);
+        high.start(now + offset);
+        low.stop(now + offset + 0.22);
+        high.stop(now + offset + 0.22);
+      });
+    };
+
+    burst();
+    ringtoneInterval = setInterval(burst, 1800);
+  }
+
+  function stopCallSound() {
+    if (ringtoneInterval) {
+      clearInterval(ringtoneInterval);
+      ringtoneInterval = null;
+    }
+  }
+
+  function pickVisiblePosition() {
+    const margin = 28;
+    const positions = [
+      { x: rand(window.innerWidth * 0.18, window.innerWidth * 0.82), y: 96 },
+      { x: window.innerWidth - 190, y: 110 },
+      { x: 190, y: 110 },
+      { x: mouseX, y: clamp(mouseY - 20, 90, window.innerHeight - 120) },
+      { x: window.innerWidth / 2, y: window.innerHeight * 0.26 }
+    ];
+    const p = positions[Math.floor(Math.random() * positions.length)];
+    return {
+      x: clamp(p.x, margin, window.innerWidth - margin),
+      y: clamp(p.y, 90, window.innerHeight - 90)
+    };
+  }
+
+  function showNotification() {
+    playNotificationSound();
+
+    const app = notificationApps[Math.floor(Math.random() * notificationApps.length)];
+    const text = aiTexts[Math.floor(Math.random() * aiTexts.length)];
+    const pos = pickVisiblePosition();
+
+    const n = document.createElement("div");
+    n.className = "notification";
+    n.style.left = pos.x + "px";
+    n.style.top = pos.y + "px";
+
+    n.innerHTML = `
+      <div class="notifIcon" style="background:${app.bg}">${app.short}</div>
+      <div class="notifBody">
+        <div class="notifApp">${app.name}</div>
+        <div class="notifText">${text}</div>
+      </div>
+    `;
+
+    document.body.appendChild(n);
+    n.classList.add("shake");
+    setTimeout(() => n.classList.add("fadeOut"), 4550);
+    setTimeout(() => n.remove(), 5000);
+  }
+
+  function showCall() {
+    if (callActive) return;
+    callActive = true;
+    callPickedUp = false;
+
+    const caller = callers[Math.floor(Math.random() * callers.length)];
+    callerText.textContent = caller;
+    callAvatar.textContent = caller.charAt(0).toUpperCase();
+    acceptBtn.textContent = "Accept";
+    acceptBtn.style.display = "";
+    declineBtn.style.width = "";
+
+    callOverlay.style.display = "flex";
+    document.body.style.overflow = "hidden";
+    startCallSound();
+  }
+
+  function stopRobotSpamSpeech() {
+    if (callSpeechTimeout) {
+      clearTimeout(callSpeechTimeout);
+      callSpeechTimeout = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function startRobotSpamSpeech() {
+    stopRobotSpamSpeech();
+    if (!("speechSynthesis" in window)) return;
+    const speakLoop = () => {
+      if (!callActive || !callPickedUp) return;
+      const line = spamRobotLines[Math.floor(Math.random() * spamRobotLines.length)];
+      const utt = new SpeechSynthesisUtterance(line);
+      utt.rate = 1.03;
+      utt.pitch = 0.8;
+      utt.volume = 1;
+      const voices = window.speechSynthesis.getVoices();
+      const indianVoice = voices.find(v => /en[-_]?IN/i.test(v.lang));
+      if (indianVoice) {
+        utt.voice = indianVoice;
+        utt.lang = indianVoice.lang;
+      } else {
+        utt.lang = "en-IN";
+      }
+      utt.onend = () => {
+        if (!callActive || !callPickedUp) return;
+        callSpeechTimeout = setTimeout(speakLoop, 350);
+      };
+      window.speechSynthesis.speak(utt);
+    };
+    speakLoop();
+  }
+
+  function closeCall() {
+    callActive = false;
+    callPickedUp = false;
+    callOverlay.style.display = "none";
+    stopCallSound();
+    stopRobotSpamSpeech();
+    if (!videoOpen) document.body.style.overflow = "auto";
+  }
+
+  declineBtn.addEventListener("click", closeCall);
+  acceptBtn.addEventListener("click", () => {
+    if (!callActive) return;
+    callPickedUp = true;
+    callerText.textContent = "AI Hiring Bot";
+    callAvatar.textContent = "AI";
+    acceptBtn.style.display = "none";
+    declineBtn.style.width = "220px";
+    stopCallSound();
+    startRobotSpamSpeech();
+  });
+
+  function updateHUD() {
+    if (!hasStarted) return;
+
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    const h = Math.floor(elapsed / 3600).toString().padStart(2, "0");
+    const m = Math.floor((elapsed % 3600) / 60).toString().padStart(2, "0");
+    const s = (elapsed % 60).toString().padStart(2, "0");
+
+    scrollTimer.textContent = `${h}:${m}:${s}`;
+    scrollDistance.textContent = `${(totalPixels / pxToMeter).toFixed(2)} m`;
+
+    const notifBucket = Math.floor(elapsed / 15);
+    if (elapsed >= 15 && notifBucket > lastNotifBucket) {
+      lastNotifBucket = notifBucket;
+      showNotification();
+    }
+
+    const callBucket = Math.floor(elapsed / 30);
+    if (elapsed >= 30 && callBucket > lastCallBucket) {
+      lastCallBucket = callBucket;
+      showCall();
+    }
+  }
+
+  setInterval(updateHUD, 250);
+
+  window.addEventListener("scroll", () => {
+    if (callActive || videoOpen) {
+      window.scrollTo(0, lastScroll);
+      return;
+    }
+
+    instruction.style.opacity = 0;
+    lastMotionTs = Date.now();
+
+    if (!hasStarted) {
+      hasStarted = true;
+      startTime = Date.now();
+      ensureAudio();
+    }
+
+    spawn();
+
+    const current = window.scrollY;
+    totalPixels += Math.abs(current - lastScroll);
+    lastScroll = current;
+
+    if (window.scrollY + window.innerHeight > document.body.scrollHeight - 1000) {
+      space.style.height = (space.offsetHeight + 1400) + "px";
+    }
+  });
+
+  setInterval(() => {
+    if (!hasStarted) return;
+    if (Date.now() - lastMotionTs > 700) {
+      instruction.style.opacity = 1;
+    }
+  }, 220);
+</script>
+</body>
+</html>
